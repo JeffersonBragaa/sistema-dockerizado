@@ -1,0 +1,48 @@
+<div class="auth-wrapper">
+  <div class="form-card auth-card">
+
+    <div class="auth-header">
+      <h2>Bem-vindo</h2>
+      <span class="page-header__subtitle">Entre para gerenciar seus produtos</span>
+    </div>
+
+    <form>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          [(ngModel)]="credentials.email"
+          name="email"
+          type="email"
+          placeholder="seu@email.com"
+          autocomplete="email"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="senha">Senha</label>
+        <input
+          id="senha"
+          [(ngModel)]="credentials.senha"
+          name="senha"
+          type="password"
+          placeholder="••••••••"
+          autocomplete="current-password"
+        >
+      </div>
+
+      <app-feedback [message]="erro" type="erro"></app-feedback>
+
+      <div class="form-actions" style="margin-top: 1rem;">
+        <app-button variant="ghost" (onClick)="irParaCadastro()">
+          Criar conta
+        </app-button>
+        <app-button variant="primary" (onClick)="login()" [loading]="carregando" loadingText="Entrando...">
+          Entrar
+        </app-button>
+      </div>
+
+    </form>
+  </div>
+</div>

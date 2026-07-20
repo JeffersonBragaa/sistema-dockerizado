@@ -1,0 +1,52 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header__title">
+      <h1>Cadastrar Produto</h1>
+      <span class="page-header__subtitle">Adicione um novo item ao seu estoque</span>
+    </div>
+  </header>
+
+  <div class="form-card">
+    <form>
+      <div class="form-group">
+        <label for="nome">Nome do Produto</label>
+        <input 
+          id="nome"
+          type="text" 
+          [(ngModel)]="produto.nome" 
+          name="nome"
+          placeholder="Ex: Teclado Mecânico"
+        >
+      </div>
+      
+      <div class="form-group">
+        <label for="preco">Preço (R$)</label>
+        <input 
+          id="preco"
+          type="number" 
+          [(ngModel)]="produto.preco" 
+          name="preco"
+          placeholder="0.00"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="quantidade">Quantidade em Estoque</label>
+        <input 
+          id="quantidade"
+          type="number" 
+          [(ngModel)]="produto.quantidade" 
+          name="quantidade"
+          placeholder="0"
+        >
+      </div>
+
+      <app-feedback [message]="erro" type="erro"></app-feedback>
+
+      <div class="form-actions">
+        <app-button variant="ghost" (onClick)="voltarLista()">Cancelar</app-button>
+        <app-button variant="primary" (onClick)="cadastrar()" [loading]="carregando" loadingText="Salvando...">Salvar Produto</app-button>
+      </div>
+    </form>
+  </div>
+</section>

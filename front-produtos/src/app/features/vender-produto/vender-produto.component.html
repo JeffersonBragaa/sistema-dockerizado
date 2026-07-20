@@ -1,0 +1,49 @@
+<section class="page">
+  <header class="page-header">
+    <div class="page-header__title">
+      <h1>Vender Produto</h1>
+      <span class="page-header__subtitle">Registre uma saída de estoque</span>
+    </div>
+  </header>
+
+  <div class="form-card" *ngIf="produto">
+    <div class="product-info-summary">
+      <div class="info-group">
+        <span class="info-label">Produto</span>
+        <span class="info-value">{{ produto.nome }}</span>
+      </div>
+      <div class="info-group">
+        <span class="info-label">Preço Unitário</span>
+        <span class="info-value">R$ {{ produto.preco }}</span>
+      </div>
+      <div class="info-group">
+        <span class="info-label">Estoque Atual</span>
+        <span class="info-value">{{ produto.quantidade }}</span>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <form>
+      <div class="form-group">
+        <label for="quantidadeVendida">Quantidade Vendida</label>
+        <input
+          id="quantidadeVendida"
+          type="number"
+          name="quantidadeVendida"
+          [(ngModel)]="quantidadeVendida"
+          placeholder="0"
+          min="1"
+          [max]="produto.quantidade"
+        >
+      </div>
+
+      <app-feedback [message]="mensagem" [type]="tipoMensagem"></app-feedback>
+
+      <div class="form-actions">
+        <app-button variant="ghost" (onClick)="voltar()">Cancelar</app-button>
+        <app-button variant="primary" (onClick)="vender()" [loading]="carregando" loadingText="Processando...">Confirmar Venda</app-button>
+      </div>
+    </form>
+  </div>
+</section>

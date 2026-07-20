@@ -1,0 +1,25 @@
+/* Centralização vertical da tela de autenticação */
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+/* Largura máxima do card de auth */
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Cabeçalho interno do card */
+.auth-header {
+  margin-bottom: 1.5rem;
+}
+
+.auth-header h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

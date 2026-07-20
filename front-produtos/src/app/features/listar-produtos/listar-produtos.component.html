@@ -1,0 +1,56 @@
+<section class="page">
+
+  <header class="page-header">
+    <div class="page-header__title">
+      <h1>Produtos</h1>
+      <span class="page-header__subtitle">Gerencie seu estoque</span>
+    </div>
+    <div class="header-filters">
+      <div class="sort-control">
+        <label for="ordenacao">Ordenar por:</label>
+        <select id="ordenacao" (change)="mudarOrdenacao(sort.value)" #sort [value]="ordenacaoAtual">
+          <option value="data_desc">Mais recentes</option>
+          <option value="data_asc">Mais antigos</option>
+          <option value="preco_desc">Maior preço</option>
+          <option value="preco_asc">Menor preço</option>
+        </select>
+      </div>
+      <div class="header-actions">
+        <app-button variant="ghost" (onClick)="logout()">Sair</app-button>
+        <app-button variant="primary" (onClick)="cadastrarProduto()">+ Novo Produto</app-button>
+      </div>
+    </div>
+  </header>
+
+  <app-spinner *ngIf="carregando" message="Carregando produtos..."></app-spinner>
+
+  <div class="product-grid" *ngIf="!carregando && produtos.length > 0">
+    <div class="product-card" *ngFor="let p of produtos">
+
+      <div class="product-card__body">
+        <h3 class="product-card__name">{{ p.nome }}</h3>
+        <div class="product-card__info">
+          <span class="product-card__price">R$ {{ p.preco }}</span>
+          <span class="product-card__qty">Estoque: {{ p.quantidade }}</span>
+        </div>
+      </div>
+
+      <div class="product-card__actions">
+        <app-button variant="ghost" [disabled]="true" title="Em breve">Editar</app-button>
+        <app-button variant="danger" (onClick)="deletarProduto(p.id)">Deletar</app-button>
+        <app-button variant="success" (onClick)="venderProduto(p.id)">Vender</app-button>
+      </div>
+
+    </div>
+  </div>
+
+  <app-empty-state 
+    *ngIf="!carregando && produtos.length === 0"
+    icon="📦"
+    title="Nenhum produto cadastrado"
+    text="Você ainda não cadastrou nenhum produto."
+    actionLabel="Cadastrar produto"
+    (onAction)="cadastrarProduto()"
+  ></app-empty-state>
+
+</section>
