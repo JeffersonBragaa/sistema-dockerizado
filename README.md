@@ -162,4 +162,4 @@ Este projeto está sob a licença MIT. Você pode utilizá-lo livremente para es
 
 ## Autor
 **Jefferson Braga**  
-[LinkedIn] | [GitHub]
+LinkedIn: www.linkedin.com/in/jefferson-vinicius-1b352a264
