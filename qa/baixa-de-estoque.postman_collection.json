@@ -1,0 +1,359 @@
+{
+  "info": {
+    "name": "QA · Baixa de estoque",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Execute em um ambiente local de testes com baseUrl, email e senha de uma conta de teste cadastrada. Rode a coleção inteira para compartilhar o token e os IDs apenas durante a execução."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{tokenQa}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Entrar com a conta de teste",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+              "const token = pm.response.json().dados.token;",
+              "pm.test(\"Token recebido\", () => pm.expect(token).to.be.a(\"string\").and.not.empty);",
+              "pm.variables.set(\"tokenQa\", token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cadastrar produto com 5 unidades · venda permitida",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/cadastrar-produto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cadastrar-produto"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"QA-permitida-{{$guid}}\",\n  \"preco\": 10,\n  \"quantidade\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Quantidade em estoque igual a 5\", () => pm.expect(pm.response.json().dados.quantidade).to.equal(5));",
+              "pm.variables.set(\"id_permitida\", pm.response.json().dados.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tentar vender 2 unidades",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/produtos/{{id_permitida}}/vender",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "produtos",
+            "{{id_permitida}}",
+            "vender"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantidade\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Quantidade em estoque igual a 3\", () => pm.expect(pm.response.json().dados.quantidade).to.equal(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar o saldo após a venda permitida",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/produto/{{id_permitida}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "produto",
+            "{{id_permitida}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Quantidade em estoque igual a 3\", () => pm.expect(pm.response.json().dados.quantidade).to.equal(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remover o produto de teste · venda permitida",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/remover-produto/{{id_permitida}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "remover-produto",
+            "{{id_permitida}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Produto de teste removido\", () => pm.expect(String(pm.response.json().dados.id)).to.equal(String(pm.variables.get(\"id_permitida\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cadastrar produto com 5 unidades · venda recusada",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/cadastrar-produto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cadastrar-produto"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"QA-recusada-{{$guid}}\",\n  \"preco\": 10,\n  \"quantidade\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Quantidade em estoque igual a 5\", () => pm.expect(pm.response.json().dados.quantidade).to.equal(5));",
+              "pm.variables.set(\"id_recusada\", pm.response.json().dados.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tentar vender 6 unidades",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/produtos/{{id_recusada}}/vender",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "produtos",
+            "{{id_recusada}}",
+            "vender"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantidade\": 6\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Recusa por estoque insuficiente\", () => pm.expect(pm.response.json().mensagem).to.equal(\"Estoque insuficiente\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar o saldo após a venda recusada",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/produto/{{id_recusada}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "produto",
+            "{{id_recusada}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Quantidade em estoque igual a 5\", () => pm.expect(pm.response.json().dados.quantidade).to.equal(5));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remover o produto de teste · venda recusada",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/remover-produto/{{id_recusada}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "remover-produto",
+            "{{id_recusada}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Produto de teste removido\", () => pm.expect(String(pm.response.json().dados.id)).to.equal(String(pm.variables.get(\"id_recusada\"))));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
