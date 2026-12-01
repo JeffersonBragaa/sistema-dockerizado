@@ -3,6 +3,24 @@
 ## Introdução
 Este projeto é um sistema Full Stack de gerenciamento de estoque e produtos. Desenvolvido para facilitar o controle de inventário de múltiplos usuários de forma independente, oferecendo um CRUD completo e seguro, com uma interface amigável e moderna.
 
+## Como validar a baixa de estoque
+
+A venda precisa atualizar o saldo quando há unidades disponíveis e preservá-lo quando o pedido é recusado. Cada cenário começa com um produto diferente, cadastrado com 5 unidades.
+
+| Cenário | Resposta esperada da venda | Consulta posterior do produto |
+|---|---|---|
+| Vender 2 unidades | `200` e quantidade 3 | `200` e quantidade 3 |
+| Tentar vender 6 unidades | `400` e mensagem `Estoque insuficiente` | `200` e quantidade 5 |
+
+**Execução isolada em 01/12/2026.** Os dois cenários passaram ao chamar os controllers e o serviço de produtos do projeto com um adaptador SQLite em memória. A consulta após cada venda confirmou os saldos 3 e 5. Essa execução cobriu a regra de negócio e os códigos definidos nos controllers. A validação ponta a ponta com Express, autenticação e PostgreSQL está pendente.
+
+### Repetir pela API com o Postman
+
+1. Prepare uma instância local da API com PostgreSQL, as tabelas `usuarios` e `produtos` e uma conta de teste cadastrada.
+2. Importe a [coleção de baixa de estoque](qa/baixa-de-estoque.postman_collection.json) no Postman.
+3. Em um ambiente local do Postman, defina `email` e `senha` da conta de teste. A coleção usa `http://localhost:3000` como `baseUrl` por padrão.
+4. Execute a coleção inteira, na ordem, pelo Collection Runner. Ela faz login, cadastra um produto por cenário, verifica a resposta da venda, consulta o saldo e remove o produto criado. O token e os IDs ficam disponíveis apenas durante a execução.
+
 ## Motivação
 Este mini projeto surgiu inicialmente como um teste técnico para uma vaga de Desenvolvedor. O desafio consistia em desenvolver um CRUD utilizando Docker, PostgreSQL, Backend e Frontend.
 
